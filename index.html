@@ -225,6 +225,7 @@ input[type=text],select{height:46px;border-radius:11px;border:1px solid rgba(243
 .trow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .trow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trow span{color:var(--mute);font-size:14px}
+.lx{color:var(--gold);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(242,193,78,.4)}
 .tempty{color:var(--mute);font-size:15px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
 .seg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .seg button{height:44px;border-radius:10px;border:1px solid rgba(243,239,228,.22);background:transparent;font:700 19px/1 "Barlow Condensed",sans-serif}
@@ -246,6 +247,18 @@ table.lg td{padding:9px 6px;border-bottom:1px solid var(--line)}
 table.lg .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pos{color:#62d695}.neg{color:#ff8b7c}
 .loglist{display:grid;gap:2px;font-size:14px}
+.hc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;background:rgba(255,255,255,.02)}
+.hc.first{border-color:rgba(242,193,78,.5)}
+.hch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hch span{color:var(--mute);font-size:14px}
+.hb{display:flex;gap:4px;flex-wrap:wrap;min-height:42px;align-items:center}
+.hp{display:grid;gap:6px}
+.hpr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}
+.hpr .hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hpr .hcs{display:flex;gap:3px}
+.hpr .mine{display:flex;gap:3px;opacity:.5}
+.hpr .hr{color:var(--mute);white-space:nowrap;text-align:right}
+.hpr.w .hr{color:var(--gold);font-weight:600}
 .loglist div{padding:6px 0;border-bottom:1px solid rgba(243,239,228,.07);color:var(--ivory)}
 .loglist div.h{color:var(--gold);font-weight:600;padding-top:12px}
 .krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(243,239,228,.07)}
@@ -275,6 +288,7 @@ table.lg .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowra
   <div class="brand"><svg viewBox="0 0 24 24"><use href="#k0"/></svg><span data-i="brand"></span></div>
   <div class="tinfo" id="tinfo"></div>
   <div class="tools">
+    <button class="ico" id="bHist" type="button" aria-label="Last hand" hidden><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/><path d="M12 7.5V12l3 2"/></svg></button>
     <button class="ico" id="bInv" type="button" aria-label="Invite" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
     <button class="pill" id="bLang" type="button"></button>
     <button class="ico" id="bSnd" type="button" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -286,7 +300,7 @@ table.lg .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowra
   <section id="lobby" class="lobby">
     <div class="lob">
       <div class="lhead">
-        <div><h1 data-i="lobH"></h1><p class="lead" data-i="lobP"></p></div>
+        <div><h1 data-i="lobH"></h1><p class="lead" data-i="lobP"></p><p class="note" style="margin:10px 0 0"><a class="lx" href="https://frankguo285.github.io/holdem3d/" data-i="to3d"></a></p></div>
         <div class="fan" id="fan"></div>
       </div>
       <div class="resume" id="resume"></div>
@@ -327,7 +341,7 @@ table.lg .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowra
 </div>
 <aside id="drawer" class="drawer" aria-hidden="true">
   <div class="dh"><b id="dTitle"></b><button class="ico" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="tabs"><button class="tab on" type="button" data-tab="ledger" data-i="ledger"></button><button class="tab" type="button" data-tab="log" data-i="log"></button><button class="tab" type="button" data-tab="set" data-i="settings"></button></div>
+  <div class="tabs"><button class="tab on" type="button" data-tab="ledger" data-i="ledger"></button><button class="tab" type="button" data-tab="hist" data-i="histT"></button><button class="tab" type="button" data-tab="log" data-i="log"></button><button class="tab" type="button" data-tab="set" data-i="settings"></button></div>
   <div class="dbody" id="dbody"></div>
 </aside>
 <div id="modal" class="modal"><div class="mbox" id="mbox"></div></div>
@@ -397,7 +411,7 @@ function startHand(G,S){
 function legal(G,j){
   const h=G.h,s=G.seats[j],tc=Math.max(0,h.cb-h.b[j]),maxTo=h.b[j]+s.s;
   const others=idx.filter(k=>k!==j&&canA(G,k)).length;
-  const minTo=h.cb===0?Math.min(G.cfg.bb,maxTo):Math.min(h.cb+h.mr,maxTo);
+  const minTo=h.cb===0?Math.min(G.cfg.bb,maxTo):Math.min(h.cb+(G.cfg.fr!==0?1:h.mr),maxTo);
   return{tc,call:Math.min(tc,s.s),maxTo,minTo,canR:maxTo>h.cb&&others>0&&(tc<s.s)};
 }
 function act(G,S,j,t,x){
@@ -529,6 +543,7 @@ blindsNext:'盲注（下一手生效）',plain:'这台设备不支持加密，�
 keys:'快捷键：F 弃牌，C 过牌或跟注，R 加注，方向键调整金额',
 p2pP:'开桌后会生成一个邀请链接，朋友点开就能入座，不需要账号。打牌时你要一直开着这个页面。',joinCode:'房号或邀请链接',joinPh:'粘贴朋友发来的链接',shareT:'把这个链接发给朋友',shareP:'朋友点开链接就能看到牌桌，选个空位坐下。你是房主，打牌时请一直开着这个页面。',copyLink:'复制链接',linkCopied:'链接已复制',p2pFail:'联机组件没加载出来，请检查网络后刷新页面。现在可以先单机练习。',codeBad:'没认出房号，请粘贴邀请链接或 5 位房号',
 throwT:'和 {0} 互动',giveG:'送',throwG:'扔',items:['番茄','鸡蛋','玫瑰','啤酒'],throwHint:'点别人头像可以送花、倒酒或扔东西',showL:'亮左牌',showR:'亮右牌',showB:'两张都亮',rabbit:'看后面的牌',eqT:'胜率 {0}%',eqOn:'全下胜率',raise:'加注',raiseAmt:'加注金额',chatT:'发个表情',notDealt:'这一手没发到你（刚入座或刚掉线），下一手开始',eqNote:'全下亮牌后显示每个人的胜率，对整桌生效',
+to3d:'试试新的 3D 牌桌',frOn:'自由加注',frNote:'自由加注打开时，加注只要比当前的注多 1 就行，比如别人下 4，你可以加到 5。关掉就回到标准规则：每次加注至少要加上一次加的那么多。',histT:'上一手',histEmpty:'还没有打完的牌局。打完一手后，这里会显示公共牌和亮出来的底牌。',histPot:'底池 {0}',histWin:'赢 {0}',histNoBoard:'翻牌前就结束了',histMine:'你的牌（仅你可见）',
 L_show:'{0} 亮牌',L_rab:'兔子牌：{0}',
 L_new:'第 {0} 手',L_f:'{0} 弃牌',L_x:'{0} 过牌',L_c:'{0} 跟注 {1}',L_b:'{0} 下注 {1}',L_r:'{0} 加注到 {1}',L_a:'{0} 全下 {1}',L_win:'{0} 赢得 {1}',L_winh:'{0} 以{2}赢得 {1}',L_sit:'{0} 入座',L_leave:'{0} 离座',L_rb:'{0} 补码 {1}',L_st:'{0}：{1}',
 st_flop:'翻牌',st_turn:'转牌',st_river:'河牌',
@@ -553,6 +568,7 @@ blindsNext:'Blinds (from next hand)',plain:'This device cannot encrypt, so your 
 keys:'Keys: F fold, C check or call, R raise, arrows adjust the amount',
 p2pP:'Opening a table gives you an invite link. Friends tap it and sit down, no account needed. Keep this page open while you play.',joinCode:'Table code or invite link',joinPh:'Paste the link a friend sent',shareT:'Send this link to your friends',shareP:'Friends open the link, see the table and pick a seat. You are the host, so keep this page open while you play.',copyLink:'Copy link',linkCopied:'Link copied',p2pFail:'Live play could not load. Check your connection and reload. You can practice in the meantime.',codeBad:'That is not a table code. Paste the invite link or the 5 letter code.',
 throwT:'Send to {0}',giveG:'Give',throwG:'Throw',items:['Tomato','Egg','Rose','Beer'],throwHint:'Tap a player to send a rose, a beer or a tomato',showL:'Show left',showR:'Show right',showB:'Show both',rabbit:'Rabbit hunt',eqT:'{0}%',eqOn:'All-in odds',raise:'Raise',raiseAmt:'Raise amount',chatT:'Quick chat',notDealt:'Not dealt this hand (just sat down or reconnected). You are in next hand.',eqNote:'Shows each player\'s odds after an all-in. Applies to the whole table.',
+to3d:'Try the new 3D table',frOn:'Free raise',frNote:'With free raise on, a raise only needs to be 1 more than the current bet, so you can raise 4 to 5. Turn it off for standard no-limit rules, where a raise must be at least as big as the last one.',histT:'Hands',histEmpty:'No finished hands yet. After a hand ends, its board and shown cards appear here.',histPot:'Pot {0}',histWin:'won {0}',histNoBoard:'Ended before the flop',histMine:'Your cards (only you see these)',
 L_show:'{0} shows',L_rab:'Rabbit: {0}',
 L_new:'Hand {0}',L_f:'{0} folds',L_x:'{0} checks',L_c:'{0} calls {1}',L_b:'{0} bets {1}',L_r:'{0} raises to {1}',L_a:'{0} is all in for {1}',L_win:'{0} wins {1}',L_winh:'{0} wins {1} with {2}',L_sit:'{0} sits down',L_leave:'{0} leaves',L_rb:'{0} rebuys {1}',L_st:'{0}: {1}',
 st_flop:'Flop',st_turn:'Turn',st_river:'River',
@@ -700,7 +716,7 @@ function render(){
   if(mode==='lobby')renderLobby();
   mySeat=mode==='lobby'||mode==='practice'?0:g?g.seats.findIndex(s=>s&&s.k===myKey):-1;
   if(mode==='player'&&RG){tryDecrypt();needCards()}
-  if(g){diff(g);renderTable(g);refreshProfiles(g);ingestLog(g)}else renderEmpty();
+  if(g){diff(g);renderTable(g);refreshProfiles(g);ingestLog(g);recordHand(g)}else renderEmpty();
   renderBar(g);renderDock(g);if(drawerOn)renderDrawer();
 }
 function renderEmpty(){SE.forEach(E=>{E.el.className='seat empty';E.sit.hidden=true});BE.forEach(B=>B.el.hidden=true);DBT.hidden=true;$('#pot').className='pot none';$('#board').innerHTML=[0,1,2,3,4].map(()=>'<div class="slot"></div>').join('');boardKey='';
@@ -903,7 +919,7 @@ function playThrow(from,to,k){
 
 /* top bar */
 function renderBar(g){
-  $('#bMenu').hidden=mode==='lobby';$('#bInv').hidden=!(P2P&&(mode==='host'||mode==='player'));
+  $('#bMenu').hidden=mode==='lobby';$('#bHist').hidden=mode==='lobby';$('#bInv').hidden=!(P2P&&(mode==='host'||mode==='player'));
   const ti=$('#tinfo');
   if(mode==='lobby'||!g){ti.innerHTML='';return}
   const watch=mode==='practice'?0:tablePeers.filter(p=>!(p.presence&&p.presence.g)&&!g.seats.some(s=>s&&s.k===(p.by||'p:'+p.peer))).length;
@@ -921,7 +937,7 @@ function renderDock(g){
   const myTurn=live&&me>=0&&h.ta===me&&!pending;
   const pk=h?h.n+h.ph:'';if(pk!==preKey){preKey=pk;pre={cf:0,ca:0}}
   let key;
-  if(myTurn)key=['T',h.n,h.ph,h.cb,h.b[me],seat.s,lang,foldArm,CPT].join('|');
+  if(myTurn)key=['T',h.n,h.ph,h.cb,h.b[me],seat.s,lang,foldArm,CPT,g.cfg.fr].join('|');
   else if(live&&me>=0&&inH(g,me)&&seat.s>0)key=['P',h.n,h.ph,pre.cf,pre.ca,lang,h.cb>h.b[me],CPT].join('|');
   else key=['I',mode,g.on,g.pz,eligible(g).length,me,seat?seat.s:-1,live&&me>=0&&h.in[me]?1:0,lang,hostGone()?1:0,canSit()?1:0,h&&h.ph==='end'?[h.n,me>=0&&h.in[me]?String(h.rv[me]):'',h.rb?1:0,h.bd.length,myCards(g)?1:0].join(','):'',CPT].join('|');
   if(key!==dockKey){dockKey=key;if(myTurn)buildTurn(g,din);else{const sh=$('#rsheet');sh.classList.remove('on');sh.innerHTML='';if(key[0]==='P')buildPre(g,din);else buildInfo(g,din)}}
@@ -959,8 +975,9 @@ function buildTurn(g,din){
     inp.oninput=()=>{const n=parseInt(inp.value.replace(/[^0-9]/g,''),10);if(isNaN(n)){inp.classList.add('bad');return}setV(n,'inp');inp.classList.toggle('bad',n<L.minTo||n>L.maxTo)};
     inp.onblur=()=>setV(val);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setV(val);go()}}}
   scope.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>setV(+b.dataset.to));
-  scope.querySelectorAll('.sl button').forEach(b=>b.onclick=()=>setV(val+(+b.dataset.d)*bb));
-  adjRz=d=>setV(val+d*bb);
+  const stp=g.cfg.fr!==0?(g.cfg.sb||1):bb;
+  scope.querySelectorAll('.sl button').forEach(b=>b.onclick=()=>setV(val+(+b.dataset.d)*stp));
+  adjRz=d=>setV(val+d*stp);
   $('#aF').onclick=()=>{if(L.tc===0&&!(foldArm&&Date.now()-foldArm<2500)){foldArm=Date.now();dockKey='';schedule();setTimeout(()=>{foldArm=0;dockKey='';schedule()},2600);return}foldArm=0;doAct('f')};
   $('#aC').onclick=()=>doAct(L.tc>0?'c':'x');
   if(CPT){$('#aR').onclick=()=>{if(L.canR)sh.classList.toggle('on')};const x=$('#rsX');if(x)x.onclick=()=>sh.classList.remove('on');const gb=$('#rsGo');if(gb)gb.onclick=go}
@@ -1251,6 +1268,25 @@ function ledgerRows(g){const rows=[];const h=g.h,live=h&&h.ph!=='end';
   for(const j of idx){const s=g.seats[j];if(s)rows.push({n:nameOf(g,j)+(s.k===g.hk?' ('+t('host')+')':''),bi:s.bi*g.cfg.st,s:s.s+(live&&h.in[j]?h.c[j]:0)})}
   for(const x of g.gone||[])rows.push({n:cleanNick(x.nk)||(profiles[x.k]&&profiles[x.k].name)||t('player'),bi:x.bi*g.cfg.st,s:x.s});
   return rows}
+/* hand history: public board, rabbit cards and shown hands of finished hands */
+const HIST=[];let histVer=0;
+function recordHand(g){
+  if(mode==='lobby')return;const h=g.h;if(!h||h.ph!=='end')return;
+  const me=mySeat,mc=myCards(g),ps=[];
+  for(const j of idx){if(!h.in[j])continue;const w=h.w&&h.w.find(x=>x.s===j),rv=h.rv[j];
+    const shown=rv&&(rv[0]>=0||rv[1]>=0)?rv.slice():null,full=shown&&shown[0]>=0&&shown[1]>=0;
+    ps.push({name:nameOf(g,j),cards:shown,mine:j===me&&mc&&!full?mc.slice():null,hand:full&&h.hc&&h.hc[j]!=null?h.hc[j]:null,won:w?w.a:0,f:!!h.f[j]})}
+  const e={n:h.n,bd:h.bd.slice(),rb:Array.isArray(h.rb)?h.rb.slice():[],pot:sum(h.c),ps},k=JSON.stringify(e);
+  if(HIST.length&&HIST[0].n===h.n){if(HIST[0].k===k)return;HIST[0]=Object.assign(e,{k})}
+  else{HIST.unshift(Object.assign(e,{k}));if(HIST.length>30)HIST.pop()}
+  histVer++;
+}
+function histCard(e,first){
+  const cs=(a,cls='')=>a.map(c=>cardH(c,'sm',cls)).join('');
+  return`<div class="hc${first?' first':''}"><div class="hch"><b>${esc(t('handN',e.n))}</b><span>${esc(t('histPot',fmt(e.pot)))}</span></div>
+  <div class="hb">${cs(e.bd)}${cs(e.rb,'rab')}${e.bd.length+e.rb.length===0?`<span class="st">${esc(t('histNoBoard'))}</span>`:''}</div>
+  <div class="hp">${e.ps.map(p=>`<div class="hpr${p.won?' w':''}"><span class="hn">${esc(p.name)}</span><span class="hcs">${p.cards?cs(p.cards):p.mine?`<span class="mine" title="${esc(t('histMine'))}">${cs(p.mine)}</span>`:''}</span><span class="hr">${p.won?esc(t('histWin',fmt(p.won))):p.f?esc(t('foldT')):''}${p.hand!=null?' '+esc(t('hands')[p.hand]):''}</span></div>`).join('')}</div></div>`;
+}
 function renderDrawer(){
   const g=VG();D.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===dtab));
   $('#dTitle').textContent=mode==='practice'?t('practice'):g?g.name:'';
@@ -1261,14 +1297,15 @@ function renderDrawer(){
     body.innerHTML=html;dKey=key;$('#xCopy').onclick=()=>{const txt=rows.map(r=>{const n=r.s-r.bi;return`${r.n}: ${n>0?'+':''}${n}`}).join('\n');
       (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(t('copied'))).catch(()=>{modal(`<h3>${esc(t('ledger'))}</h3><textarea style="height:160px;background:#0a1410;color:var(--ink);border-radius:10px;padding:10px;border:1px solid var(--line)">${esc(txt)}</textarea><div class="row"><button type="button" class="pt" id="mC">${esc(t('ok'))}</button></div>`,m=>m.querySelector('#mC').onclick=closeModal)})};
     return}
+  if(dtab==='hist'){key+=histVer;if(key===dKey)return;dKey=key;body.innerHTML=HIST.length?HIST.map((e,i)=>histCard(e,i===0)).join(''):`<p class="note" style="margin:0">${esc(t('histEmpty'))}</p>`;return}
   if(dtab==='log'){key+=localLog.length+':'+lastLogId;if(key===dKey)return;
     html=`<div class="loglist">${localLog.slice().reverse().map(e=>{const[c,s]=logLine(e);return`<div class="${c}">${esc(s)}</div>`}).join('')}</div>`;body.innerHTML=html;dKey=key;return}
   const me=mySeat,host=mode==='host';
-  key+=[sndOn,fourC,G&&G.cfg.eq,me,host&&G.pz,host&&JSON.stringify(G.pcfg||G.cfg),host&&G.seats.map(s=>s?s.k+s.lv:'').join()].join('|');if(key===dKey)return;dKey=key;
+  key+=[sndOn,fourC,G&&G.cfg.eq,G&&G.cfg.fr,me,host&&G.pz,host&&JSON.stringify(G.pcfg||G.cfg),host&&G.seats.map(s=>s?s.k+s.lv:'').join()].join('|');if(key===dKey)return;dKey=key;
   html=`<h4>${esc(t('lang'))}</h4><div class="row l"><button type="button" class="tg${lang==='zh'?' on':''}" data-lang="zh"><i></i>中文</button><button type="button" class="tg${lang==='en'?' on':''}" data-lang="en"><i></i>English</button></div>
   <div class="row l"><button type="button" class="tg${sndOn?' on':''}" id="tSnd"><i></i>${esc(t('sound'))}</button><button type="button" class="tg${fourC?' on':''}" id="tFc"><i></i>${esc(t('four'))}</button></div>
   <p class="note" style="margin:0">${esc(t('keys'))}</p><p class="note" style="margin:0">${esc(t('throwHint'))}</p>`;
-  const eqRow=()=>`<div class="row l"><button type="button" class="tg${G.cfg.eq!==0?' on':''}" id="tEq"><i></i>${esc(t('eqOn'))}</button></div><p class="note" style="margin:0">${esc(t('eqNote'))}</p>`;
+  const eqRow=()=>`<div class="row l"><button type="button" class="tg${G.cfg.eq!==0?' on':''}" id="tEq"><i></i>${esc(t('eqOn'))}</button><button type="button" class="tg${G.cfg.fr!==0?' on':''}" id="tFr"><i></i>${esc(t('frOn'))}</button></div><p class="note" style="margin:0">${esc(t('eqNote'))}</p><p class="note" style="margin:0">${esc(t('frNote'))}</p>`;
   if(mode==='practice')html+=eqRow();
   if(host){const pc=G.pcfg||G.cfg,bi=BL.findIndex(b=>b[0]===pc.sb&&b[1]===pc.bb);
     html+=`<h4>${esc(t('hostT'))}</h4><div class="row l"><button type="button" class="pt" id="hP">${esc(G.pz?t('resume'):t('pause'))}</button></div>${eqRow()}
@@ -1280,6 +1317,7 @@ function renderDrawer(){
   body.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   $('#tSnd').onclick=toggleSnd;
   const te=$('#tEq');if(te)te.onclick=()=>{G.cfg.eq=G.cfg.eq===0?1:0;dKey='';commit();renderDrawer()};
+  const tf=$('#tFr');if(tf)tf.onclick=()=>{G.cfg.fr=G.cfg.fr===0?1:0;dKey='';dockKey='';commit();renderDrawer()};
   const xs=$('#xStand');if(xs)xs.onclick=()=>{if(mode==='player')setPl({sit:-1,sq:Date.now()});else{standSeat(mySeat);commit()}closeDrawer()};
   $('#xLeave').onclick=()=>{if(host)modal(`<h3>${esc(t('endT'))}</h3><p class="note" style="margin:0">${esc(t('endQ'))}</p><div class="row"><button type="button" class="pt" id="mC">${esc(t('cancel'))}</button><button type="button" class="pt red" id="mO">${esc(t('endT'))}</button></div>`,m=>{m.querySelector('#mC').onclick=closeModal;m.querySelector('#mO').onclick=()=>{closeModal();leaveTable()}});else leaveTable()};
   if(host){$('#hP').onclick=()=>{G.pz=G.pz?0:1;if(!G.pz&&G.on&&(!G.h||G.h.ph==='end'))G.nx=Date.now()+1500;commit()};
@@ -1288,7 +1326,8 @@ function renderDrawer(){
     body.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{standSeat(+b.dataset.kick);commit()})}
 }
 D.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{dtab=b.dataset.tab;dKey='';renderDrawer()});
-$('#bMenu').onclick=()=>drawerOn?closeDrawer():openDrawer();$('#bClose').onclick=closeDrawer;
+$('#bMenu').onclick=()=>drawerOn?closeDrawer():openDrawer();
+$('#bHist').onclick=()=>{if(drawerOn&&dtab==='hist'){closeDrawer();return}dtab='hist';dKey='';openDrawer()};$('#bClose').onclick=closeDrawer;
 function modal(html,bind){$('#mbox').innerHTML=html;$('#modal').classList.add('on');bind&&bind($('#mbox'))}
 function closeModal(){$('#modal').classList.remove('on')}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
