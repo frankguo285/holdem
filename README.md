@@ -1,1 +1,1 @@
-1.05 version
+1.06 version
