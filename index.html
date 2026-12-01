@@ -108,6 +108,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .dock{position:relative;z-index:10;background:linear-gradient(180deg,#101d18,#0a120f);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .din{max-width:760px;margin:0 auto;display:grid;gap:10px;height:var(--dh);align-content:center;overflow:hidden}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.btns.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ab{height:58px;border:0;border-radius:14px;display:grid;place-content:center;justify-items:center;gap:4px;font:700 21px/1 "Barlow Condensed",sans-serif;box-shadow:0 5px 0 var(--sh,rgba(0,0,0,.5));transition:transform .07s,box-shadow .07s,filter .15s;white-space:nowrap;overflow:hidden}
 .ab small{font:600 12px/1 Barlow,sans-serif;opacity:.65}
 .ab:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
@@ -198,6 +199,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tg i{width:16px;height:16px;border-radius:5px;border:2px solid currentColor;flex:none}
 .tg.on{background:rgba(242,193,78,.14);border-color:var(--gold);color:var(--gold)}
 .tg.on i{background:currentColor}
+.mog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mog button{height:64px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--ink)}
+.mog button:hover{border-color:var(--gold);color:var(--gold)}
+.me{font-size:24px;line-height:1.1}
+.tmenu:not(.bs) .mog{width:min(360px,86vw)}
 .emos{display:flex;gap:6px;overflow-x:auto;justify-content:center;scrollbar-width:none}
 .emos button{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;font-weight:600}
 .emos button:hover{color:var(--ink);border-color:rgba(243,239,228,.35)}
@@ -273,6 +279,7 @@ table.lg .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowra
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.lhead{grid-template-columns:minmax(0,1fr)}.fan{width:220px;height:118px;justify-self:center;order:-1}.fan .card{left:72px}}
 @media(max-width:600px){.toast{font-size:14px;padding:8px 14px}:root{--cw:24px;--ch:34px;--bw:44px;--bh:62px;--mw:50px;--mh:70px;--rw:10px;--dh:154px}.av{width:32px;height:32px;font-size:14px}.seat.me .av{width:36px;height:36px}.pod{padding:3px 9px 3px 3px;gap:6px}.nm{font-size:12px;max-width:56px}.stk{font-size:14px}.ab{height:52px;font-size:19px}.brand span{display:none}.tinfo{font-size:13px;gap:10px}.bet{font-size:14px}.g2{grid-template-columns:minmax(0,1fr)}.seg button{height:40px}.msg{font-size:14px;max-width:260px}.msg .w{font-size:19px}}
 @media(max-height:640px){:root{--mw:48px;--mh:68px;--bw:42px;--bh:60px;--dh:148px}.ab{height:48px}.din{gap:8px}}
+@media(max-height:430px){.bar{height:calc(42px + env(safe-area-inset-top))}.bar .ico{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -416,6 +423,8 @@ function legal(G,j){
 }
 function act(G,S,j,t,x){
   const h=G.h;if(!h||h.ph==='end'||h.ta!==j||!G.seats[j])return false;
+  if(h.ph==='sd'){if(t==='s'){h.rv[j]=S.holes[j].slice();log(G,'show',j)}else if(t==='m'||t==='f'){h.f[j]=1;h.la[j]=['f',0];log(G,'mk',j)}else return false;
+    if(h.sq&&h.sq[0]===j)h.sq.shift();h.ta=-1;h.dl=0;return true}
   const s=G.seats[j],cb=h.cb,tc=cb-h.b[j];let code,amt=0;
   const doCall=()=>{if(tc<=0){code='x'}else{amt=put(G,j,tc);code=s.s===0?'a':'c'}};
   if(t==='f'){h.f[j]=1;code='f'}
@@ -428,7 +437,7 @@ function act(G,S,j,t,x){
       let to=t==='a'?L.maxTo:Math.round(+x||0);
       if(to>L.maxTo)to=L.maxTo;if(to<L.minTo)to=L.minTo;
       if(to<=cb)doCall();
-      else{const inc=to-cb;if(inc>=h.mr)h.mr=inc;amt=put(G,j,to-h.b[j]);h.cb=to;
+      else{const inc=to-cb;if(inc>=h.mr)h.mr=inc;amt=put(G,j,to-h.b[j]);h.cb=to;h.ag=j;
         for(const k of idx)if(k!==j&&canA(G,k))h.na[k]=1;
         code=s.s===0?'a':(cb===0?'b':'r')}
     }
@@ -464,6 +473,21 @@ function showdown(G,S){
   for(const j of idx)if(won[j]>0){G.seats[j].s+=won[j];h.w.push({s:j,a:won[j],k:sc[j].c,h:h.hc[j]});log(G,'winh',j,won[j],h.hc[j])}
   endHand(G,S);
 }
+const SDT=12;
+/* one showdown step: a hand that can still win part of a pot is shown, a beaten hand chooses to show or muck */
+function sdNext(G,S){
+  const h=G.h;
+  while(h.sq&&h.sq.length){
+    const j=h.sq[0];if(!inH(G,j)||h.rv[j]){h.sq.shift();continue}
+    const mine=best(S.holes[j].concat(h.bd)).s,live=idx.filter(k=>inH(G,k));let can=false;
+    for(const p of potsOf(h,live)){if(!p.el.includes(j))continue;let top=-1;
+      for(const k of p.el)if(k!==j&&h.rv[k]){const v=best(h.rv[k].concat(h.bd)).s;if(v>top)top=v}
+      if(top<0||mine>=top){can=true;break}}
+    if(can){h.sq.shift();h.rv[j]=S.holes[j].slice();log(G,'show',j);return 1000}
+    const s=G.seats[j];
+    if(!s||s.aw||s.lv){h.sq.shift();h.f[j]=1;h.la[j]=['f',0];log(G,'mk',j);return 600}
+    h.ta=j;h.dl=Date.now()+SDT*1000;return null}
+  showdown(G,S);return null}
 function showCards(G,S,j,m){const h=G.h;if(!h||h.ph!=='end'||!h.in[j]||!S.holes||!S.holes[j]||S.n!==h.n)return false;
   const cur=h.rv[j]?h.rv[j].slice():[-1,-1];let ch=false;
   for(let i=0;i<2;i++)if((m&(1<<i))&&cur[i]!==S.holes[j][i]){cur[i]=S.holes[j][i];ch=true}
@@ -474,18 +498,23 @@ function rabbitHunt(G,S){const h=G.h;if(!h||h.ph!=='end'||h.bd.length>=5||h.rb||
   h.rb=out;log(G,'rab',out);G.nx=Math.max(G.nx||0,Date.now()+4000);return true}
 function step(G,S){
   const h=G.h;if(!h||h.ph==='end'||h.ta>=0)return null;
+  if(h.ph==='sd')return sdNext(G,S);
   const live=idx.filter(j=>inH(G,j));
   if(h.b.some(v=>v>0)){h.b=z();h.cb=0;return 480}
   if(live.length===1){const w=live[0],tot=sum(h.c);G.seats[w].s+=tot;h.w=[{s:w,a:tot}];log(G,'win',w,tot);endHand(G,S);return null}
   const ca=live.filter(j=>canA(G,j));
   if(ca.length<=1&&!h.rv.some(Boolean)){for(const j of live)h.rv[j]=S.holes[j];return 1100}
-  if(h.ph==='river'){showdown(G,S);return null}
+  if(h.ph==='river'){if(h.rv.some(Boolean)||live.length<2){showdown(G,S);return null}
+    /* show in order: last bettor on the river first, else first player after the button */
+    const first=h.ag>=0&&inH(G,h.ag)?h.ag:nxt(h.d,j=>inH(G,j)),sq=[];let q=first;
+    for(let k=0;k<live.length;k++){sq.push(q);q=nxt(q,j=>inH(G,j))}
+    h.ph='sd';h.sq=sq;h.ta=-1;h.dl=0;log(G,'sd');return 500}
   const D=S.deck;D.pop();
   if(h.ph==='pre'){h.bd.push(D.pop(),D.pop(),D.pop());h.ph='flop'}
   else if(h.ph==='flop'){h.bd.push(D.pop());h.ph='turn'}
   else{h.bd.push(D.pop());h.ph='river'}
   log(G,'st',h.ph,h.bd.slice());
-  h.cb=0;h.mr=G.cfg.bb;h.la=h.la.map(v=>v&&(v[0]==='a'||v[0]==='f')?v:null);
+  h.cb=0;h.mr=G.cfg.bb;h.ag=-1;h.la=h.la.map(v=>v&&(v[0]==='a'||v[0]==='f')?v:null);
   openStreet(G,h.d);
   return h.ta>=0?0:1300;
 }
@@ -501,6 +530,7 @@ function equity(hole,board,opp,iters){
   return win/iters;
 }
 function botMove(G,S,j){
+  if(G.h.ph==='sd')return[Math.random()<.15?'s':'m'];
   const h=G.h,bb=G.cfg.bb,hole=S.holes[j],L=legal(G,j);
   const opp=idx.filter(k=>k!==j&&inH(G,k)).length;
   const eq=equity(hole,h.bd,opp,Math.max(60,Math.min(260,Math.floor(1300/(opp+1)))));
@@ -543,8 +573,8 @@ blindsNext:'盲注（下一手生效）',plain:'这台设备不支持加密，�
 keys:'快捷键：F 弃牌，C 过牌或跟注，R 加注，方向键调整金额',
 p2pP:'开桌后会生成一个邀请链接，朋友点开就能入座，不需要账号。打牌时你要一直开着这个页面。',joinCode:'房号或邀请链接',joinPh:'粘贴朋友发来的链接',shareT:'把这个链接发给朋友',shareP:'朋友点开链接就能看到牌桌，选个空位坐下。你是房主，打牌时请一直开着这个页面。',copyLink:'复制链接',linkCopied:'链接已复制',p2pFail:'联机组件没加载出来，请检查网络后刷新页面。现在可以先单机练习。',codeBad:'没认出房号，请粘贴邀请链接或 5 位房号',
 throwT:'和 {0} 互动',giveG:'送',throwG:'扔',items:['番茄','鸡蛋','玫瑰','啤酒'],throwHint:'点别人头像可以送花、倒酒或扔东西',showL:'亮左牌',showR:'亮右牌',showB:'两张都亮',rabbit:'看后面的牌',eqT:'胜率 {0}%',eqOn:'全下胜率',raise:'加注',raiseAmt:'加注金额',chatT:'发个表情',notDealt:'这一手没发到你（刚入座或刚掉线），下一手开始',eqNote:'全下亮牌后显示每个人的胜率，对整桌生效',
-to3d:'试试新的 3D 牌桌',frOn:'自由加注',frNote:'自由加注打开时，加注只要比当前的注多 1 就行，比如别人下 4，你可以加到 5。关掉就回到标准规则：每次加注至少要加上一次加的那么多。',histT:'上一手',histEmpty:'还没有打完的牌局。打完一手后，这里会显示公共牌和亮出来的底牌。',histPot:'底池 {0}',histWin:'赢 {0}',histNoBoard:'翻牌前就结束了',histMine:'你的牌（仅你可见）',
-L_show:'{0} 亮牌',L_rab:'兔子牌：{0}',
+to3d:'试试新的 3D 牌桌',dupT:'这张桌子在别的窗口打开了',dupP:'同一个浏览器里只能有一个窗口在桌上。想在这个窗口继续玩，点下面的按钮。',dupGo:'在这里继续',frOn:'自由加注',frNote:'自由加注打开时，加注只要比当前的注多 1 就行，比如别人下 4，你可以加到 5。关掉就回到标准规则：每次加注至少要加上一次加的那么多。',histT:'上一手',histEmpty:'还没有打完的牌局。打完一手后，这里会显示公共牌和亮出来的底牌。',histPot:'底池 {0}',histWin:'赢 {0}',histNoBoard:'翻牌前就结束了',histMine:'你的牌（仅你可见）',
+L_show:'{0} 亮牌',toDealer:'送给荷官',dlrTy:'谢谢老板！🍻',dlrRose:'谢谢～ 🌹',dlrHit:'别闹！😠',motT:'做个动作',motG:'动作',mots:['挥手','鼓掌','大笑','拍桌','捂脸','思考','跳舞','哭','伸懒腰','偷看'],peekNo:'旁边没人可以偷看',L_mk:'{0} 不亮牌，弃牌',L_sd:'开牌',sdAsk:'前面亮出的牌比你大，亮牌还是弃牌？',sdWait:'等待 {0} 决定是否亮牌',sdOn:'开牌',sdShow:'亮牌',sdMuck:'不亮，弃牌',L_rab:'兔子牌：{0}',
 L_new:'第 {0} 手',L_f:'{0} 弃牌',L_x:'{0} 过牌',L_c:'{0} 跟注 {1}',L_b:'{0} 下注 {1}',L_r:'{0} 加注到 {1}',L_a:'{0} 全下 {1}',L_win:'{0} 赢得 {1}',L_winh:'{0} 以{2}赢得 {1}',L_sit:'{0} 入座',L_leave:'{0} 离座',L_rb:'{0} 补码 {1}',L_st:'{0}：{1}',
 st_flop:'翻牌',st_turn:'转牌',st_river:'河牌',
 hands:['高牌','一对','两对','三条','顺子','同花','葫芦','四条','同花顺','皇家同花顺'],
@@ -568,8 +598,8 @@ blindsNext:'Blinds (from next hand)',plain:'This device cannot encrypt, so your 
 keys:'Keys: F fold, C check or call, R raise, arrows adjust the amount',
 p2pP:'Opening a table gives you an invite link. Friends tap it and sit down, no account needed. Keep this page open while you play.',joinCode:'Table code or invite link',joinPh:'Paste the link a friend sent',shareT:'Send this link to your friends',shareP:'Friends open the link, see the table and pick a seat. You are the host, so keep this page open while you play.',copyLink:'Copy link',linkCopied:'Link copied',p2pFail:'Live play could not load. Check your connection and reload. You can practice in the meantime.',codeBad:'That is not a table code. Paste the invite link or the 5 letter code.',
 throwT:'Send to {0}',giveG:'Give',throwG:'Throw',items:['Tomato','Egg','Rose','Beer'],throwHint:'Tap a player to send a rose, a beer or a tomato',showL:'Show left',showR:'Show right',showB:'Show both',rabbit:'Rabbit hunt',eqT:'{0}%',eqOn:'All-in odds',raise:'Raise',raiseAmt:'Raise amount',chatT:'Quick chat',notDealt:'Not dealt this hand (just sat down or reconnected). You are in next hand.',eqNote:'Shows each player\'s odds after an all-in. Applies to the whole table.',
-to3d:'Try the new 3D table',frOn:'Free raise',frNote:'With free raise on, a raise only needs to be 1 more than the current bet, so you can raise 4 to 5. Turn it off for standard no-limit rules, where a raise must be at least as big as the last one.',histT:'Hands',histEmpty:'No finished hands yet. After a hand ends, its board and shown cards appear here.',histPot:'Pot {0}',histWin:'won {0}',histNoBoard:'Ended before the flop',histMine:'Your cards (only you see these)',
-L_show:'{0} shows',L_rab:'Rabbit: {0}',
+to3d:'Try the new 3D table',dupT:'This table is open in another tab',dupP:'Only one tab per browser can sit at a table. Tap below to keep playing in this tab.',dupGo:'Continue here',frOn:'Free raise',frNote:'With free raise on, a raise only needs to be 1 more than the current bet, so you can raise 4 to 5. Turn it off for standard no-limit rules, where a raise must be at least as big as the last one.',histT:'Hands',histEmpty:'No finished hands yet. After a hand ends, its board and shown cards appear here.',histPot:'Pot {0}',histWin:'won {0}',histNoBoard:'Ended before the flop',histMine:'Your cards (only you see these)',
+L_show:'{0} shows',toDealer:'Send to the dealer',dlrTy:'Cheers, thanks! 🍻',dlrRose:'Aww, thank you! 🌹',dlrHit:'Hey! 😠',motT:'Do a move',motG:'Moves',mots:['Wave','Clap','Laugh','Slam','Facepalm','Think','Dance','Cry','Stretch','Peek'],peekNo:'Nobody to peek at',L_mk:'{0} mucks',L_sd:'Showdown',sdAsk:'A shown hand beats yours. Show or muck?',sdWait:'Waiting for {0} to show or muck',sdOn:'Showdown',sdShow:'Show',sdMuck:'Muck',L_rab:'Rabbit: {0}',
 L_new:'Hand {0}',L_f:'{0} folds',L_x:'{0} checks',L_c:'{0} calls {1}',L_b:'{0} bets {1}',L_r:'{0} raises to {1}',L_a:'{0} is all in for {1}',L_win:'{0} wins {1}',L_winh:'{0} wins {1} with {2}',L_sit:'{0} sits down',L_leave:'{0} leaves',L_rb:'{0} rebuys {1}',L_st:'{0}: {1}',
 st_flop:'Flop',st_turn:'Turn',st_river:'River',
 hands:['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush'],
@@ -610,7 +640,18 @@ const DEMO_HOLE=[cc('K','s'),cc('Q','s')];
 
 /* sound: synthesized table sounds (knock, clay chips, cards) */
 let AC=null,OUT=null,NB=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();buildOut()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();buildOut()}catch(e){AC=null}}
+  if(AC&&(AC.state!=='running'||(IOS_OLD&&!silentOK))){if(AC.state!=='running')AC.resume().catch(()=>{});unlockAudio()}return AC}
+/* phones: audio only starts inside a tap, and on iPhone the silent switch mutes web audio unless the page asks for playback */
+let silentEl=null,silentOK=false;
+const IOS_OLD=!navigator.audioSession&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+function unlockAudio(){
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  try{const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}
+  if(IOS_OLD&&!silentOK){try{if(!silentEl){silentEl=new Audio(SILENT_WAV);silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.volume=.01}
+    const pr=silentEl.play();if(pr&&pr.then)pr.then(()=>{silentOK=true}).catch(()=>{})}catch(e){}}
+}
+const SILENT_WAV='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 function irBuf(sec){const n=Math.floor(AC.sampleRate*sec),b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){lp=lp*.6+(Math.random()*2-1)*.4;d[i]=lp*Math.pow(1-i/n,3)}}return b}
 function buildOut(){const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(AC.destination);
   const dry=AC.createGain();dry.gain.value=.9;dry.connect(comp);const rv=AC.createConvolver();rv.buffer=irBuf(.45);const wet=AC.createGain();wet.gain.value=.13;rv.connect(wet);wet.connect(comp);
@@ -636,12 +677,15 @@ function sfx(k,n=1){if(!sndOn||!AC)return;
   else if(k==='turn'){os(0,659,.5,'sine',.07,.004);os(0,2636,.12,'sine',.012);os(.13,880,.6,'sine',.07,.004);os(.13,3520,.12,'sine',.01)}
   else if(k==='win'){nz(0,.45,'bandpass',2000,.6,.06,.05,900);for(let i=0;i<12;i++)click(.05+i*.048+Math.random()*.02,Math.max(.3,.95-i*.05))}
   else if(k==='whoosh')nz(0,.28,'bandpass',500,.9,.15,.12,2600);
+  else if(k==='clap'){for(let i=0;i<n;i++){const w=i*.3+Math.random()*.02;nz(w,.05,'bandpass',1500+Math.random()*500,1.2,.5,.001);nz(w,.02,'highpass',3000,.7,.25,.001)}}
+  else if(k==='slam'){knock(0,1.7);nz(0,.12,'lowpass',260,.8,.45,.002);chips(3,.05)}
   else if(k==='glide')nz(0,.55,'bandpass',900,.5,.05,.25,1800);
   else if(k==='hit0'){os(0,110,.09,'sine',.45,.002,60);nz(0,.16,'lowpass',700,.8,.42,.003);nz(.02,.22,'bandpass',380,1.2,.2,.01)}
   else if(k==='hit1'){nz(0,.012,'bandpass',4200,3,.42,.0008);nz(.018,.01,'bandpass',3600,3,.32,.0008);nz(.03,.18,'lowpass',600,.8,.3,.004)}
   else if(k==='rose')[2093,2637,3136,3951].forEach((f,i)=>{os(i*.07,f,.35,'sine',.028,.004);os(i*.07,f*2,.1,'sine',.006)});
   else if(k==='beer'){nz(0,.75,'highpass',4500,.7,.04,.05);nz(0,.55,'bandpass',800,1.6,.06,.05,1400);[2350,3540,5210].forEach((f,i)=>os(.85,f,.5-i*.12,'sine',.06/(i+1),.001))}}
-D.addEventListener('pointerdown',ac,{passive:true});
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>D.addEventListener(ev,ac,{passive:true,capture:true}));
+D.addEventListener('visibilitychange',()=>{if(D.hidden){if(silentEl&&silentOK){silentEl.pause();silentOK=false}}else if(AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 
 /* crypto */
 const b64=buf=>{const u=new Uint8Array(buf);let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)};
@@ -682,6 +726,7 @@ for(const j of idx){
   BE.push({el:b,cs:b.querySelector('.cs'),v:b.querySelector('.bv'),last:0,ck:''});
 }
 const DBT=D.createElement('div');DBT.className='dbtn';DBT.textContent='D';DBT.hidden=true;felt.appendChild(DBT);
+const R3=null;/*R3*/
 const pick=a=>Array.isArray(a)?a[Math.floor(Math.random()*a.length)]:a;
 const cssPx=(n,d)=>parseFloat(getComputedStyle(D.documentElement).getPropertyValue(n))||d;
 function layout(){
@@ -737,7 +782,8 @@ function diff(g){
       if(lv.b.some(x=>x>0)&&cur.b.every(x=>x===0)){collectFly(lv.b,g);sfx('collect')}
       if(cur.w&&!lv.w){winFly(h,g);sfx('win')}
       if(cur.rb&&!lv.rb)sfx('board',2);
-      else if(cur.ph==='end'&&lv.ph==='end'&&cur.shw!==lv.shw)sfx('flip');
+      else if((cur.ph==='sd'||cur.ph==='end')&&cur.ph===lv.ph&&cur.shw!==lv.shw)sfx('flip');
+      else if(cur.ph==='end'&&lv.ph==='sd'&&cur.shw!==lv.shw)sfx('flip');
     }
     if(cur.ta===mySeat&&mySeat>=0&&lv.ta!==mySeat&&cur.ph!=='end')sfx('turn');
   }
@@ -777,7 +823,7 @@ function renderTable(g){
     else if(flash){E.nm.className='nm a'+(la[0]==='f'?' f':'');E.nm.textContent=laText(la,g)}
     else{E.nm.className='nm';E.nm.textContent=name}
     E.stk.className='stk'+(allin?' ai':'');E.stk.textContent=allin?t('allinT'):fmt(s.s);
-    if(live&&h.ta===j){const tl=g.cfg.tl;E.el.style.setProperty('--p',tl&&h.dl?Math.max(0,Math.min(1,(h.dl-nowT())/(tl*1000))):1)}
+    if(live&&h.ta===j){const tl=h.ph==='sd'?SDT:g.cfg.tl;E.el.style.setProperty('--p',tl&&h.dl?Math.max(0,Math.min(1,(h.dl-nowT())/(tl*1000))):1)}
     /* hole cards */
     let cards=null,kind='';
     if(inHand){
@@ -829,6 +875,7 @@ function msgHTML(g){
   if(mode==='lobby')return'';
   if(mode==='player'&&hostGone())return esc(t('hostGone'));
   const h=g.h,now=nowT();
+  if(h&&h.ph==='sd'){if(h.ta>=0)return h.ta===mySeat?`<span class="w">${esc(t('sdAsk'))}</span>`:esc(t('sdWait',nameOf(g,h.ta)));return`<span class="w">${esc(t('sdOn'))}</span>`}
   if(h&&h.ph!=='end'){if(h.ta>=0)return h.ta===mySeat?`<span class="w">${esc(t('yourTurn'))}</span>`:esc(t('waitFor',nameOf(g,h.ta)));return''}
   let out='';
   if(h&&h.w){out=h.w.map(w=>`<span class="w">${esc(t('wins',nameOf(g,w.s),fmt(w.a)))}</span>`+(w.h!=null?`<span class="s">${esc(t('hands')[w.h])}</span>`:'')).join('')}
@@ -886,25 +933,29 @@ function playGift(from,to,k){
 }
 const TMENU=D.createElement('div');TMENU.className='tmenu';TMENU.hidden=true;D.body.appendChild(TMENU);
 function podClick(j){
-  const g=VG();if(mode==='lobby'||!g||!g.seats[j]||j===mySeat||mySeat<0)return;
-  const r=SE[j].el.querySelector('.pod').getBoundingClientRect();
+  const g=VG();if(mode==='lobby'||!g||mySeat<0)return;
+  if(j===mySeat){openMotions();return}
+  const dl=j===-2;if(dl?!(R3&&R3.dlr):!g.seats[j])return;
+  const r=dl?R3.dealerRect():SE[j].el.querySelector('.pod').getBoundingClientRect();if(!r)return;
   const ib=i=>`<button type="button" data-k="${i}"><svg viewBox="0 0 32 32">${ITEMS[i]}</svg><span>${esc(t('items')[i])}</span></button>`;
-  TMENU.innerHTML=`<div class="tmh">${esc(t('throwT',nameOf(g,j)))}</div><div class="tmi"><div class="tg2"><b>${esc(t('giveG'))}</b><div>${ib(2)}${ib(3)}</div></div><div class="tg2"><b>${esc(t('throwG'))}</b><div>${ib(0)}${ib(1)}</div></div></div>`;
+  const pk=R3&&!dl?`<div class="tg2"><b>${esc(t('motG'))}</b><div><button type="button" data-p="1"><span class="me">👀</span><span>${esc(t('mots')[9])}</span></button></div></div>`:'';
+  TMENU.innerHTML=`<div class="tmh">${esc(dl?t('toDealer'):t('throwT',nameOf(g,j)))}</div><div class="tmi"><div class="tg2"><b>${esc(t('giveG'))}</b><div>${ib(2)}${ib(3)}</div></div><div class="tg2"><b>${esc(t('throwG'))}</b><div>${ib(0)}${ib(1)}</div></div>${pk}</div>`;
   TMENU.className='tmenu'+(CPT?' bs':'');TMENU.hidden=false;
   if(!CPT){const mw=TMENU.offsetWidth,mh=TMENU.offsetHeight;let x=r.left+r.width/2-mw/2,y=r.bottom+8;if(y+mh>innerHeight-8)y=r.top-mh-8;x=Math.max(8,Math.min(innerWidth-mw-8,x));
   TMENU.style.left=x+'px';TMENU.style.top=Math.max(8,y)+'px'}else{TMENU.style.left='';TMENU.style.top=''}
-  TMENU.querySelectorAll('button').forEach(b=>b.onclick=()=>{TMENU.hidden=true;sendThrow(j,+b.dataset.k)});
+  TMENU.querySelectorAll('button').forEach(b=>b.onclick=()=>{TMENU.hidden=true;if(b.dataset.p)sendMotion(9,j);else sendThrow(j,+b.dataset.k)});
 }
 D.addEventListener('pointerdown',e=>{if(!TMENU.hidden&&!TMENU.contains(e.target)&&!(e.target.closest&&e.target.closest('.pod')))TMENU.hidden=true},true);
 let lastThrow=0;
 function sendThrow(j,k){
-  if(Date.now()-lastThrow<1200)return;lastThrow=Date.now();const g=VG(),s=g&&g.seats[j];if(!s)return;ac();
+  if(Date.now()-lastThrow<1200)return;const g=VG(),s=j===-2?{k:'@D'}:g&&g.seats[j];if(!s)return;lastThrow=Date.now();ac();
   if(mode==='player'||mode==='host')setPl({th:{to:s.k,k,n:Date.now()}});
   playThrow(mySeat,j,k);
   const back=k===2?[.45,2]:k===3?[.55,3]:[.35,pick([0,1])];
-  if(mode==='practice'&&j!==0&&Math.random()<back[0])setTimeout(()=>{if(mode==='practice'&&G&&G.seats[j])playThrow(j,0,back[1])},1700);
+  if(mode==='practice'&&j>0&&Math.random()<back[0])setTimeout(()=>{if(mode==='practice'&&G&&G.seats[j])playThrow(j,0,back[1])},1700);
 }
 function playThrow(from,to,k){
+  if(to<0)return;
   if(k===2||k===3){playGift(from,to,k);return}
   const a=P[vOf(from)],b=P[vOf(to)];if(!a||!b||!SE[to])return;
   const hit=()=>{const pod=SE[to].el.querySelector('.pod'),sp=D.createElement('div');sp.className='splat';sp.innerHTML=`<svg viewBox="0 0 60 60">${SPLATS[k]}</svg>`;pod.appendChild(sp);
@@ -938,13 +989,16 @@ function renderDock(g){
   const pk=h?h.n+h.ph:'';if(pk!==preKey){preKey=pk;pre={cf:0,ca:0}}
   let key;
   if(myTurn)key=['T',h.n,h.ph,h.cb,h.b[me],seat.s,lang,foldArm,CPT,g.cfg.fr].join('|');
-  else if(live&&me>=0&&inH(g,me)&&seat.s>0)key=['P',h.n,h.ph,pre.cf,pre.ca,lang,h.cb>h.b[me],CPT].join('|');
+  else if(live&&h.ph!=='sd'&&me>=0&&inH(g,me)&&seat.s>0)key=['P',h.n,h.ph,pre.cf,pre.ca,lang,h.cb>h.b[me],CPT].join('|');
   else key=['I',mode,g.on,g.pz,eligible(g).length,me,seat?seat.s:-1,live&&me>=0&&h.in[me]?1:0,lang,hostGone()?1:0,canSit()?1:0,h&&h.ph==='end'?[h.n,me>=0&&h.in[me]?String(h.rv[me]):'',h.rb?1:0,h.bd.length,myCards(g)?1:0].join(','):'',CPT].join('|');
   if(key!==dockKey){dockKey=key;if(myTurn)buildTurn(g,din);else{const sh=$('#rsheet');sh.classList.remove('on');sh.innerHTML='';if(key[0]==='P')buildPre(g,din);else buildInfo(g,din)}}
   if(myTurn&&(pre.cf||pre.ca)&&!autoT){const L=legal(g,me),tc=L.tc;autoT=setTimeout(()=>{autoT=0;const cg=VG();if(!cg||!cg.h||cg.h.ta!==mySeat)return;
     if(pre.ca)doAct(tc>0?'c':'x');else doAct(tc>0?'f':'x');pre={cf:0,ca:0}},350)}
 }
 function buildTurn(g,din){
+  if(g.h.ph==='sd'){const sh=$('#rsheet');sh.classList.remove('on');sh.innerHTML='';
+    din.innerHTML=`<div class="btns two"><button type="button" class="ab fold" id="aF">${esc(t('sdMuck'))}<small>F</small></button><button type="button" class="ab call" id="aC">${esc(t('sdShow'))}<small>C</small></button></div>`;
+    $('#aF').onclick=()=>doAct('m');$('#aC').onclick=()=>doAct('s');adjRz=()=>{};return}
   const h=g.h,me=mySeat,s=g.seats[me],bb=g.cfg.bb,L=legal(g,me),potT=sum(h.c),sh=$('#rsheet');
   const callLbl=L.tc===0?t('check'):L.call>=s.s?t('allin')+' '+fmt(L.call):t('call')+' '+fmt(L.call);
   const pre=[];if(L.canR){const add=(lb,to)=>{to=Math.max(L.minTo,Math.min(L.maxTo,Math.round(to)));if(!pre.some(x=>x[1]===to))pre.push([lb,to])};
@@ -985,14 +1039,15 @@ function buildTurn(g,din){
 }
 let adjRz=()=>{};
 function emoRow(){return`<div class="emos">${t('emos').map((e,i)=>`<button type="button" data-e="${i}">${esc(e)}</button>`).join('')}</div>`}
-function bindEmo(din){din.querySelectorAll('.emos button').forEach(b=>b.onclick=()=>sendEmo(+b.dataset.e));const xc=din.querySelector('#xChat');if(xc)xc.onclick=openEmo}
+function bindEmo(din){din.querySelectorAll('.emos button').forEach(b=>b.onclick=()=>sendEmo(+b.dataset.e));const xc=din.querySelector('#xChat');if(xc)xc.onclick=openEmo;const xm=din.querySelector('#xMot');if(xm)xm.onclick=openMotions}
+const motBtn=()=>`<button type="button" class="pt" id="xMot">🙋 ${esc(t('motG'))}</button>`;
 const chatBtn=()=>`<button type="button" class="pt ic" id="xChat" aria-label="${esc(t('chatT'))}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>`;
 function openEmo(){TMENU.className='tmenu bs';TMENU.style.left='';TMENU.style.top='';
   TMENU.innerHTML=`<div class="tmh">${esc(t('chatT'))}</div><div class="emg">${t('emos').map((e,i)=>`<button type="button" data-e="${i}">${esc(e)}</button>`).join('')}</div>`;
   TMENU.hidden=false;TMENU.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{TMENU.hidden=true;sendEmo(+b.dataset.e)})}
 function buildPre(g,din){
   const h=g.h,owe=h.cb>h.b[mySeat];
-  din.innerHTML=`<div class="row"><button type="button" class="tg${pre.cf?' on':''}" id="pCF"><i></i>${esc(owe?t('fold'):t('cf'))}</button><button type="button" class="tg${pre.ca?' on':''}" id="pCA"><i></i>${esc(t('ca'))}</button>${CPT&&mode!=='practice'?chatBtn():''}</div>`+(!CPT&&mode!=='practice'?emoRow():'');
+  din.innerHTML=`<div class="row"><button type="button" class="tg${pre.cf?' on':''}" id="pCF"><i></i>${esc(owe?t('fold'):t('cf'))}</button><button type="button" class="tg${pre.ca?' on':''}" id="pCA"><i></i>${esc(t('ca'))}</button>${R3?motBtn():''}${CPT&&mode!=='practice'?chatBtn():''}</div>`+(!CPT&&mode!=='practice'?emoRow():'');
   $('#pCF').onclick=()=>{pre={cf:pre.cf?0:1,ca:0};dockKey='';schedule()};
   $('#pCA').onclick=()=>{pre={ca:pre.ca?0:1,cf:0};dockKey='';schedule()};
   bindEmo(din);
@@ -1014,7 +1069,7 @@ function buildInfo(g,din){
   else if(live&&!h.in[me])parts.push(`<span class="st">${esc(t('notDealt'))}</span>`);
   else if(g.on&&!live&&!extra)parts.push(`<span class="st">${esc(t('waitNext'))}</span>`);
   else if(!g.on&&mode!=='host')parts.push(`<span class="st">${esc(t('waitStart'))}</span>`);
-  din.innerHTML=`<div class="row">${parts.join('')}${CPT&&mode!=='practice'&&me>=0?chatBtn():''}</div>`+(!CPT&&mode!=='practice'&&me>=0?emoRow():'');
+  din.innerHTML=`<div class="row">${parts.join('')}${R3&&me>=0?motBtn():''}${CPT&&mode!=='practice'&&me>=0?chatBtn():''}</div>`+(!CPT&&mode!=='practice'&&me>=0?emoRow():'');
   const xs=$('#xStart');if(xs)xs.onclick=()=>{G.on=1;G.nx=Date.now()+500;commit()};
   const xr=$('#xRebuy');if(xr)xr.onclick=doRebuy;
   din.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>doShow(+b.dataset.sh));const xb=$('#xRab');if(xb)xb.onclick=doRabbit;
@@ -1038,13 +1093,24 @@ function sendEmo(i){
   if(mode==='player'||mode==='host')setPl({emo:{k:i,n:Date.now()}});
   showEmo(mySeat,i);
 }
+function showBubble(j,txt,ms=2600){if(j<0||!SE[j])return;const E=SE[j];E.emo.textContent=txt;E.emo.classList.add('on');E.emoT=Date.now()+ms;setTimeout(schedule,ms+100)}
+const MOT_E=['👋','👏','😂','😤','🤦','🤔','💃','😭','🙆','👀'];let lastMot=0;
+function pickPeek(g){const me=mySeat;let best=-1,bd=99;for(const j of idx){if(j===me||!g.seats[j])continue;const d=Math.min((j-me+N)%N,(me-j+N)%N)+(g.h&&g.h.in[j]&&!g.h.f[j]?0:.5)+Math.random()*.3;if(d<bd){bd=d;best=j}}return best}
+function sendMotion(i,tj){const g=VG();if(!g||mySeat<0||mode==='lobby'||!R3)return;if(Date.now()-lastMot<1500)return;
+  if(i===9){if(tj==null)tj=pickPeek(g);if(tj==null||tj<0||!g.seats[tj]){toast(t('peekNo'));return}if(R3.walking(mySeat))return}
+  lastMot=Date.now();ac();if(mode==='player'||mode==='host')setPl({mv:{i,to:i===9?g.seats[tj].k:null,n:Date.now()}});playMotion(mySeat,i,tj)}
+function playMotion(j,i,tj){if(!MOT_E[i])return;showBubble(j,MOT_E[i],2200);if(i===1)sfx('clap',8);if(R3)R3.motion(j,i,tj)}
+function openMotions(){if(!R3)return;TMENU.className='tmenu bs';TMENU.style.left='';TMENU.style.top='';
+  TMENU.innerHTML=`<div class="tmh">${esc(t('motT'))}</div><div class="mog">${MOT_E.map((e,i)=>`<button type="button" data-m="${i}"><span class="me">${e}</span><span>${esc(t('mots')[i])}</span></button>`).join('')}</div>`;
+  TMENU.hidden=false;TMENU.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{TMENU.hidden=true;sendMotion(+b.dataset.m)})}
 function showEmo(j,i){if(j<0)return;const E=SE[j],e=t('emos')[i];if(!e)return;E.emo.textContent=e;E.emo.classList.add('on');E.emoT=Date.now()+2600;setTimeout(schedule,2700)}
 D.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input[type=text],select,textarea'))return;if($('#modal').classList.contains('on'))return;
   if(!$('#aF'))return;const k=e.key.toLowerCase();
-  if(k==='f'){e.preventDefault();$('#aF').click()}
-  else if(k==='c'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();$('#aC').click()}
-  else if(k==='r'||(k==='enter'&&e.target.tagName!=='BUTTON')){e.preventDefault();$('#aR').click()}
+  const cl=id=>{const b=$(id);if(b)b.click()};
+  if(k==='f'){e.preventDefault();cl('#aF')}
+  else if(k==='c'||k==='s'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();cl('#aC')}
+  else if(k==='r'||(k==='enter'&&e.target.tagName!=='BUTTON')){e.preventDefault();cl('#aR')}
   else if((k==='arrowup'||k==='arrowright')&&e.target.id!=='rz'){e.preventDefault();adjRz(1)}
   else if((k==='arrowdown'||k==='arrowleft')&&e.target.id!=='rz'){e.preventDefault();adjRz(-1)}
 });
@@ -1066,7 +1132,7 @@ function beginHand(){
   if(mode==='practice')G.seats.forEach((s,j)=>{if(s&&j>0&&s.s===0){s.s=G.cfg.st;s.bi++}});
   if(startHand(G,S)){G.nx=0;encC=[];commit();drive()}else{G.nx=Date.now()+1500}
 }
-function autoAct(j){const h=G.h;if(act(G,S,j,h.cb-h.b[j]>0?'f':'x')){commit();drive()}}
+function autoAct(j){const h=G.h;if(act(G,S,j,h.ph==='sd'?'m':h.cb-h.b[j]>0?'f':'x')){commit();drive()}}
 setInterval(()=>{
   if(mode==='player'){schedule();return}
   if(!(mode==='host'||mode==='practice')||!G)return;
@@ -1138,7 +1204,7 @@ function hostSync(peers){
       if(sq>(S.sq[k]||0)){S.sq[k]=sq;if(pl.sit===-1){standSeat(j);ch=true;continue}}
       const rb=+pl.rb||0;if(rb>(S.rb[k]||0)){S.rb[k]=rb;if(s.s===0&&!inLive(j)){s.s=G.cfg.st;s.bi++;log(G,'rb',j,G.cfg.st);if(G.on&&!G.nx&&(!G.h||G.h.ph==='end'))G.nx=Date.now()+1500;ch=true}}
       const a=pl.a;if(a&&typeof a==='object'&&+a.n>(S.an[k]||0)){S.an[k]=+a.n;const h=G.h;
-        if(h&&a.h===h.n&&h.ta===j&&['f','x','c','r','a'].includes(a.t)&&act(G,S,j,a.t,+a.x||0)){acted=true;ch=true}}
+        if(h&&a.h===h.n&&h.ta===j&&['f','x','c','r','a','s','m'].includes(a.t)&&act(G,S,j,a.t,+a.x||0)){acted=true;ch=true}}
       const sh=pl.sh;if(sh&&typeof sh==='object'&&+sh.n>(S.shn[k]||0)){S.shn[k]=+sh.n;if(G.h&&sh.h===G.h.n&&showCards(G,S,j,(+sh.m)&3))ch=true}
       const rh=pl.rh;if(rh&&typeof rh==='object'&&+rh.n>(S.rhn[k]||0)){S.rhn[k]=+rh.n;if(G.h&&rh.h===G.h.n&&rabbitHunt(G,S))ch=true}
     }else if(sq>(S.sq[k]||0)){
@@ -1148,12 +1214,13 @@ function hostSync(peers){
   }
   if(ch)commit();if(acted)drive();
 }
-const lastEmo={},lastTh={};
+const lastEmo={},lastTh={},lastMv={};
 function emoScan(peers){const g=VG();for(const p of peers){if(p.sameTab)continue;const pl=p.presence&&p.presence.pl,k=p.by||('p:'+p.peer);
-  const e=pl&&pl.emo&&typeof pl.emo==='object'?pl.emo:null,th=pl&&pl.th&&typeof pl.th==='object'?pl.th:null;
-  if(!(k in lastEmo)){lastEmo[k]=e?+e.n||0:0;lastTh[k]=th?+th.n||0:0;continue}
+  const e=pl&&pl.emo&&typeof pl.emo==='object'?pl.emo:null,th=pl&&pl.th&&typeof pl.th==='object'?pl.th:null,mv=pl&&pl.mv&&typeof pl.mv==='object'?pl.mv:null;
+  if(!(k in lastEmo)){lastEmo[k]=e?+e.n||0:0;lastTh[k]=th?+th.n||0:0;lastMv[k]=mv?+mv.n||0:0;continue}
+  if(mv&&+mv.n>(lastMv[k]||0)){lastMv[k]=+mv.n;if(g){const from=g.seats.findIndex(s=>s&&s.k===k),tj=mv.to?g.seats.findIndex(s=>s&&s.k===mv.to):null;if(from>=0&&+mv.i>=0&&+mv.i<MOT_E.length&&(+mv.i!==9||tj>=0))playMotion(from,+mv.i,tj)}}
   if(e&&+e.n>lastEmo[k]){lastEmo[k]=+e.n;const j=g?g.seats.findIndex(s=>s&&s.k===k):-1;if(j>=0)showEmo(j,+e.k)}
-  if(th&&+th.n>lastTh[k]){lastTh[k]=+th.n;if(g){const from=g.seats.findIndex(s=>s&&s.k===k),to=g.seats.findIndex(s=>s&&s.k===th.to);if(from>=0&&to>=0&&from!==to&&+th.k>=0&&+th.k<4)playThrow(from,to,+th.k)}}}}
+  if(th&&+th.n>lastTh[k]){lastTh[k]=+th.n;if(g){const from=g.seats.findIndex(s=>s&&s.k===k),to=th.to==='@D'?-2:g.seats.findIndex(s=>s&&s.k===th.to);if(from>=0&&(to>=0||to===-2)&&from!==to&&+th.k>=0&&+th.k<4)playThrow(from,to,+th.k)}}}}
 function validG(g){return g&&typeof g==='object'&&Array.isArray(g.seats)&&g.seats.length===N&&g.cfg&&typeof g.cfg.bb==='number'&&(!g.h||(Array.isArray(g.h.b)&&g.h.b.length===N&&Array.isArray(g.h.bd)&&Array.isArray(g.h.in)&&Array.isArray(g.h.la)&&Array.isArray(g.h.c)))}
 let decBusy=false,decAgain=false,decFail='',plainWarned=0,needT={n:-1,t:0,c:0};
 async function tryDecrypt(){
@@ -1179,6 +1246,7 @@ function onTablePeers(peers){
 }
 async function bindTable(){
   TR.onPeers(ch=>onTablePeers(ch.peers),e=>{toast(t('joinFail'))});
+  if(TR.onDup)TR.onDup(()=>modal(`<h3>${esc(t('dupT'))}</h3><p class="note" style="margin:0">${esc(t('dupP'))}</p><div class="row"><button type="button" class="pt gold" id="mO">${esc(t('dupGo'))}</button></div>`,m=>{m.querySelector('#mO').onclick=()=>location.reload()}));
   const t0=Date.now();while(!myKey&&Date.now()-t0<5000){const me=TR.peers().find(p=>p.sameTab);if(me){myKey=me.by||('p:'+me.peer);break}await sleep(150)}
   if(!myKey)myKey=(userCap&&await userCap.id().catch(()=>null))||('p:'+Math.random().toString(36).slice(2));
 }
@@ -1190,7 +1258,7 @@ async function hostCreate(){
   S={deck:[],holes:nul(),n:0,sq:{},an:{},rb:{},left:{},shn:{},rhn:{}};encC=[];PL={};localLog=[];lastLogId=0;lv=null;
   await bindTable();G.hk=myKey;G.seats[0]={k:myKey,nk:f.nk,s:G.cfg.st,bi:1};log(G,'sit',0,f.nk||'');
   plState={nk:f.nk,emo:null};TR.presence({pl:plState}).catch(()=>{});
-  $('#bCreate').disabled=false;commit();if(P2P)showShare();else toast(t('created'));
+  $('#bCreate').disabled=false;commit();if(P2P){try{history.replaceState(null,'',urlT(code))}catch(e){}showShare()}else toast(t('created'));
 }
 async function hostResume(){
   const sv=LS.get('host',null);if(!sv||!room)return;
@@ -1207,6 +1275,7 @@ async function joinTable(code){
   try{await ensureKP();TR=await room.join('t-'+code)}catch(e){toast(t('joinFail'));return}
   mode='player';curCode=code;RG=null;myHole=null;myKey=null;hostMissingSince=0;joinedAt=Date.now();localLog=[];lastLogId=0;lv=null;pending=0;sitPending=0;
   plState={nk:LS.get('nick',''),pub:KP.pub,sit:-1,sq:0,rb:0,a:null,emo:null};
+  if(P2P)try{history.replaceState(null,'',urlT(code))}catch(e){}
   await TR.presence({pl:plState}).catch(()=>{});
   await bindTable();schedule();
 }
@@ -1215,6 +1284,7 @@ async function leaveTable(){
   if(mode==='player'&&TR){setPl({sit:-1,sq:Date.now()});await sleep(500)}
   if(mode==='host'&&TR){await TR.presence({g:null}).catch(()=>{});if(room)room.presence({tb:null}).catch(()=>{});lastTb='';LS.del('host')}
   if(TR){TR.leave().catch(()=>{});TR=null}
+  if(P2P)try{history.replaceState(null,'',urlT(''))}catch(e){}
   TMENU.hidden=true;
   mode='lobby';G=null;S=null;RG=null;myHole=null;tablePeers=[];dockKey='';lv=null;boardKey='';
   SE.forEach(E=>{E.hk='';E.hn=-1});schedule();
@@ -1256,6 +1326,8 @@ function logLine(e){
   if(ty==='sit'||ty==='leave')return['',t('L_'+ty,e.nm)];
   if(ty==='rb')return['',t('L_rb',e.nm,fmt(e.b))];
   if(ty==='show')return['',t('L_show',e.nm)];
+  if(ty==='mk')return['',t('L_mk',e.nm)];
+  if(ty==='sd')return['h',t('L_sd')];
   if(ty==='rab')return['',t('L_rab',cstr(e.a))];
   return['',t('L_'+ty,e.nm,fmt(e.b))];
 }
@@ -1381,28 +1453,33 @@ $('#bSnd').classList.toggle('off',!sndOn);$('#bSnd').querySelector('.w').style.d
 
 /* ===== P2P transport, used when the page runs outside Claude ===== */
 let P2P=false;
-const PFX='hpk26-';
+const PFX='hpk26-',PAGE_T=Date.now();
 const dfz=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);for(const v of Object.values(o))dfz(v)}return o};
 function loadPeerJS(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=D.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>window.Peer?res():rej(new Error('peerjs'));s.onerror=rej;D.head.appendChild(s);setTimeout(()=>rej(new Error('timeout')),15000)})}
 function myUid(){let u=LS.get('uid',null);if(!u){u='u'+Math.random().toString(36).slice(2,12);LS.set('uid',u)}return u}
 function p2pRoom(name){
   const hubId=PFX+name,uid=myUid(),others=new Map(),hs=[],conns=new Map();
-  let peer=null,isHub=false,hub=null,myId=null,mine={},cached=Object.freeze([]),closed=false,ok=false;
+  let peer=null,isHub=false,hub=null,myId=null,mine={},cached=Object.freeze([]),closed=false,ok=false,connecting=false,lastIn=Date.now(),discAt=0,dropHub=null,hubHb=false;
+  const seen=new Map(),hbOn=new Set(),ltOf=new Map(),dupH=[];let dupped=false;
+  /* one tab per browser at a table: the most recently opened tab wins, older ones are told to stop */
+  const dupOut=(c,id)=>{if(!c)return;try{c.send({t:'dup'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);conns.delete(id);seen.delete(id);hbOn.delete(id);ltOf.delete(id);if(others.has(id)){others.delete(id);fire();bc({t:'bye',peer:id})}};
+  const beDup=()=>{if(dupped)return;dupped=true;closed=true;try{clearInterval(hbT)}catch(e){}const p0=peer;peer=null;hub=null;ok=false;others.clear();fire();setTimeout(()=>{try{if(p0)p0.destroy()}catch(e){}},300);for(const h of dupH.slice())try{h()}catch(e){}};
   const meObj=()=>Object.freeze({peer:myId||'local',by:uid,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:dfz(JSON.parse(JSON.stringify(mine))),updatedAt:Date.now()});
   const fire=()=>{cached=Object.freeze([meObj(),...others.values()]);for(const h of hs.slice()){try{h({peers:cached,joined:[],left:[],updated:[]})}catch(e){console.error(e)}}};
   const mkO=(id,by,pr)=>Object.freeze({peer:id,by:typeof by==='string'?by.slice(0,40):null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:dfz(pr&&typeof pr==='object'?pr:{}),updatedAt:Date.now()});
   const setO=(id,by,pr)=>{if(pr==null)others.delete(id);else others.set(id,mkO(id,by,pr));fire()};
   const bc=(m,ex)=>{for(const[id,c]of conns)if(id!==ex&&c.open)try{c.send(m)}catch(e){}};
-  const sendMine=()=>{if(isHub)bc({t:'p',peer:myId,by:uid,presence:mine});else if(hub&&hub.open)try{hub.send({t:'p',by:uid,presence:mine})}catch(e){}};
+  const sendMine=()=>{if(isHub)bc({t:'p',peer:myId,by:uid,lt:PAGE_T,presence:mine});else if(hub&&hub.open)try{hub.send({t:'p',by:uid,lt:PAGE_T,presence:mine})}catch(e){}};
   function hubConn(c){
     c.on('open',()=>{conns.set(c.peer,c);try{c.send({t:'snap',list:[{peer:myId,by:uid,presence:mine},...[...others.values()].map(o=>({peer:o.peer,by:o.by,presence:o.presence}))]})}catch(e){}});
-    c.on('data',m=>{if(m&&m.t==='p'&&conns.get(c.peer)===c){const by=typeof m.by==='string'?m.by.slice(0,40):null;
-      if(by)for(const[id,o]of[...others])if(id!==c.peer&&o.by===by){others.delete(id);conns.delete(id);bc({t:'bye',peer:id})}
-      setO(c.peer,m.by,m.presence);bc({t:'p',peer:c.peer,by:m.by,presence:m.presence},c.peer)}});
-    const gone=()=>{if(conns.get(c.peer)===c){conns.delete(c.peer);setO(c.peer,null,null);bc({t:'bye',peer:c.peer})}};
+    c.on('data',m=>{seen.set(c.peer,Date.now());if(m&&m.t==='hb'){hbOn.add(c.peer);return}if(m&&m.t==='p'&&conns.get(c.peer)===c){const by=typeof m.by==='string'?m.by.slice(0,40):null,lt=+m.lt||0;
+      if(by&&by===uid){if(lt>PAGE_T)beDup();else dupOut(c,c.peer);return}
+      if(by)for(const[id,o]of[...others])if(id!==c.peer&&o.by===by){if((ltOf.get(id)||0)>lt){dupOut(c,c.peer);return}dupOut(conns.get(id),id);others.delete(id);bc({t:'bye',peer:id})}
+      ltOf.set(c.peer,lt);setO(c.peer,m.by,m.presence);bc({t:'p',peer:c.peer,by:m.by,presence:m.presence},c.peer)}});
+    const gone=()=>{if(conns.get(c.peer)===c){conns.delete(c.peer);seen.delete(c.peer);hbOn.delete(c.peer);setO(c.peer,null,null);bc({t:'bye',peer:c.peer})}};
     c.on('close',gone);c.on('error',gone);
   }
-  function clientData(m){if(!m||typeof m!=='object')return;
+  function clientData(m){lastIn=Date.now();if(m&&m.t==='hb')hubHb=true;if(m&&m.t==='dup'){beDup();return}if(!m||typeof m!=='object'||m.t==='hb')return;
     if(m.t==='snap'){others.clear();for(const e of m.list||[])if(e&&e.peer&&e.peer!==myId)others.set(e.peer,mkO(e.peer,e.by,e.presence));fire()}
     else if(m.t==='p'&&m.peer!==myId)setO(m.peer,m.by,m.presence);
     else if(m.t==='bye')setO(m.peer,null,null)}
@@ -1411,11 +1488,13 @@ function p2pRoom(name){
     p.on('error',e=>{if(!done){done=true;try{p.destroy()}catch(x){}res({err:e&&e.type||'error'})}});
     setTimeout(()=>{if(!done){done=true;try{p.destroy()}catch(x){}res({err:'timeout'})}},12000)});
   async function connect(){
+    if(connecting)return;connecting=true;try{await connect2()}finally{connecting=false}}
+  async function connect2(){
     while(!closed){
       const h=await mk(hubId);
       if(closed){if(h.p)h.p.destroy();return}
-      if(h.p){peer=h.p;myId=hubId;isHub=true;ok=true;peer.on('connection',hubConn);
-        peer.on('disconnected',()=>{if(!closed)try{peer.reconnect()}catch(e){}});
+      if(h.p){peer=h.p;myId=hubId;isHub=true;ok=true;discAt=0;peer.on('connection',hubConn);const pp=peer;
+        peer.on('disconnected',()=>{if(!closed&&peer===pp){discAt=discAt||Date.now();try{peer.reconnect()}catch(e){}}});peer.on('open',()=>{if(peer===pp)discAt=0});peer.on('error',()=>{});
         fire();sendMine();return}
       if(h.err!=='unavailable-id'){await sleep(1500);continue}
       const cl=await mk(null);if(closed){if(cl.p)cl.p.destroy();return}
@@ -1423,24 +1502,39 @@ function p2pRoom(name){
       const c=await new Promise(r=>{let d=false;const fin=v=>{if(!d){d=true;r(v)}};const k=cl.p.connect(hubId,{reliable:true,serialization:'json'});
         k.on('open',()=>fin(k));k.on('error',()=>fin(null));cl.p.on('error',()=>fin(null));setTimeout(()=>fin(null),10000)});
       if(!c){try{cl.p.destroy()}catch(e){}await sleep(700+Math.random()*900);continue}
-      peer=cl.p;myId=cl.id;hub=c;isHub=false;ok=true;hub.on('data',clientData);
-      const lost=()=>{if(hub!==c)return;hub=null;ok=false;others.clear();fire();try{peer.destroy()}catch(e){}peer=null;if(!closed)setTimeout(connect,900+Math.random()*1200)};
+      peer=cl.p;myId=cl.id;hub=c;isHub=false;ok=true;lastIn=Date.now();hubHb=false;hub.on('data',clientData);peer.on('error',()=>{});
+      const lost=()=>{if(hub!==c)return;hub=null;dropHub=null;ok=false;others.clear();fire();try{c.close()}catch(e){}try{peer.destroy()}catch(e){}peer=null;if(!closed&&!dupped)setTimeout(connect,900+Math.random()*1200)};dropHub=lost;
       hub.on('close',lost);hub.on('error',lost);
       peer.on('disconnected',()=>{if(!closed&&peer)try{peer.reconnect()}catch(e){}});
       fire();sendMine();return;
     }
   }
+  /* start over: used when the page wakes up, or the line went quiet */
+  function restart(){if(closed)return;const p0=peer;hub=null;dropHub=null;peer=null;isHub=false;ok=false;
+    for(const c of conns.values())try{c.close()}catch(e){}conns.clear();seen.clear();hbOn.clear();others.clear();fire();try{if(p0)p0.destroy()}catch(e){}
+    setTimeout(connect,300+Math.random()*700)}
+  /* heartbeat: the hub pings everyone, clients ping the hub; a silent line is dropped and rebuilt */
+  function beat(){if(closed)return;const now=Date.now();
+    if(isHub&&peer){for(const[id,c]of[...conns]){try{c.send({t:'hb'})}catch(e){}
+        if(hbOn.has(id)&&now-(seen.get(id)||now)>15000){try{c.close()}catch(e){}conns.delete(id);seen.delete(id);hbOn.delete(id);setO(id,null,null);bc({t:'bye',peer:id})}}
+      if(peer.destroyed||(discAt&&now-discAt>9000))restart()}
+    else if(hub){try{hub.send({t:'hb'})}catch(e){}if(hubHb&&now-lastIn>12000&&dropHub)dropHub()}
+    else if(!connecting&&!peer)connect()}
+  const hbT=setInterval(beat,4000);
   const ready=connect();
   addEventListener('pagehide',()=>{try{if(peer)peer.destroy()}catch(e){}});
+  addEventListener('pageshow',e=>{if(e.persisted)restart()});
+  D.addEventListener('visibilitychange',()=>{if(!D.hidden){if(isHub&&peer&&(peer.destroyed||peer.disconnected))restart();else beat()}});
   return{name,ready,
     presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=JSON.parse(JSON.stringify(patch[k]))}fire();sendMine()},
     peers:()=>cached,
     onPeers:h=>{hs.push(h);setTimeout(()=>h({peers:cached,joined:cached,left:[],updated:[]}),0);return()=>{const i=hs.indexOf(h);if(i>=0)hs.splice(i,1)}},
-    emit:async()=>{},on:()=>()=>{},connected:()=>ok,onConnection:h=>{setTimeout(()=>h(ok));return()=>{}},
-    leave:async()=>{closed=true;try{if(peer)peer.destroy()}catch(e){}peer=null}};
+    onDup:h=>{dupH.push(h);if(dupped)setTimeout(h,0)},emit:async()=>{},on:()=>()=>{},connected:()=>ok,onConnection:h=>{setTimeout(()=>h(ok));return()=>{}},
+    leave:async()=>{closed=true;clearInterval(hbT);try{if(peer)peer.destroy()}catch(e){}peer=null}};
 }
 function p2pLobby(){return{join:async name=>{const r=p2pRoom(name);await Promise.race([r.ready,sleep(8000)]);return r},onPeers:()=>()=>{},presence:async()=>{},peers:()=>[]}}
 function parseCode(s){s=String(s||'').trim().toLowerCase();const m=s.match(/[?&#]t[=-]([a-z0-9]{4,8})\b/);if(m)return m[1];return/^[a-z0-9]{4,8}$/.test(s)?s:''}
+function urlT(code){try{const u=new URL(location.href);if(code)u.searchParams.set('t',code);else u.searchParams.delete('t');u.hash='';return u.toString()}catch(e){return location.href}}
 function shareLink(){return location.href.split(/[?#]/)[0]+'?t='+curCode}
 function showShare(){const L=shareLink();
   modal(`<h3>${esc(t('shareT'))}</h3><p class="note" style="margin:0">${esc(t('shareP'))}</p><input type="text" id="mLink" readonly value="${esc(L)}"><div class="row"><button type="button" class="pt" id="mC">${esc(t('ok'))}</button><button type="button" class="pt gold" id="mO">${esc(t('copyLink'))}</button></div>`,
